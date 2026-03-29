@@ -1,0 +1,56 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: [https://pris.ly/d/prisma-schema](https://pris.ly/d/prisma-schema)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql" // <-- CHANGED FOR MYSQL
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            Int      @id @default(autoincrement())
+  email         String   @unique
+  password      String
+  name          String
+  age           Int
+  height        Int
+  weight        Float
+  activityLevel String
+  goal          String
+  gender        String   @default("male")
+
+  passwordResetToken   String?
+  passwordResetExpires DateTime?
+
+  // Relations
+  customGoal Goal?
+  meals      Meal[] @relation(onDelete: Cascade)
+}
+
+model Goal {
+  id        Int   @id @default(autoincrement())
+  calories  Int
+  protein   Int
+  carbs     Int
+  fat       Int
+
+  user      User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    Int   @unique
+}
+
+model Meal {
+  id        Int      @id @default(autoincrement())
+  date      DateTime @db.Date
+  name      String
+  calories  Int
+  protein   Int
+  carbs     Int
+  fat       Int
+  type      String
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    Int
+}

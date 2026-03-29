@@ -1,0 +1,66 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: [https://pris.ly/d/prisma-schema](https://pris.ly/d/prisma-schema)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql" // <-- CHANGED FOR MYSQL
+  url      = env("DATABASE_URL")
+}
+
+// User model for authentication and profile
+model User {
+  id            Int      @id @default(autoincrement())
+  email         String   @unique
+  password      String   // This will be a hashed password
+  name          String
+  age           Int
+  height        Int
+  weight        Float
+  activityLevel String   // e.g., 'moderate'
+  goal          String   // e.g., 'maintain'
+  gender String @default("male")
+  // Fields for password reset
+  passwordResetToken   String?
+  passwordResetExpires DateTime?
+
+  // A user can have one set of custom goals
+  customGoal Goal?
+
+  // A user can have many meals
+  meals Meal[]
+}
+
+// Custom goals set by the user
+model Goal {
+  id        Int   @id @default(autoincrement())
+  calories  Int
+  protein   Int
+  carbs     Int
+  fat       Int
+
+  // One-to-one relation with User
+  user      User  @relation(fields: [userId], references: [id])
+  userId    Int   @unique // 'userId' is the foreign key
+}
+
+// Individual meals logged by the user
+model Meal {
+  id        Int      @id @default(autoincrement())
+  date      DateTime @db.Date // Use @db.Date to store only the date
+  name      String
+  calories  Int
+  protein   Int
+  carbs     Int
+  fat       Int
+  type      String   // e.g., 'breakfast', 'lunch'
+
+  // Many-to-one relation with User
+  user      User     @relation(fields: [userId], references: [id])
+  userId    Int      // 'userId' is the foreign key
+}
+
+
+got it?
